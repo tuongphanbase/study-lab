@@ -2,6 +2,30 @@
 // quiz at the end of each lesson, and "next lesson" navigation.
 // All text goes through window.I18N (i18n/i18n.js), so switching language
 // re-renders it in place without touching progress or quiz answers.
+// Copy text to the clipboard. navigator.clipboard only exists on https and
+// localhost, so pages opened from a file or an older browser fall back to a
+// hidden textarea + execCommand. Always returns a Promise.
+window.copyText = function (text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+  }
+  return legacyCopy(text);
+  function legacyCopy(value) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+};
+
 (function () {
   'use strict';
 

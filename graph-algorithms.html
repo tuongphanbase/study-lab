@@ -473,7 +473,7 @@ document.querySelectorAll('.copy-btn').forEach(btn => {
     const activeBlock = box.querySelector('.codeblock[data-lang="' + lang + '"]');
     if (!activeBlock) return;
     const text = [...activeBlock.querySelectorAll('.codeline')].map(l => l.textContent).join('\n');
-    navigator.clipboard.writeText(text).then(() => {
+    copyText(text).then(() => {
       btn.classList.add('copied');
       btn.textContent = I18N.t('ui.copied');
       setTimeout(() => { btn.classList.remove('copied'); btn.textContent = I18N.t('ui.copy'); }, 1500);
